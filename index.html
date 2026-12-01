@@ -131,8 +131,10 @@
   <div id="coins">0 Coins</div>
   <div id="cps">0 coins per second</div>
 
-  <div id="coin" onclick="clickCoin(event)">🪙</div>
-  <p>Click the coin to earn money!</p>
+  <div id="coin" onclick="clickCoin(event)"
+       oncontextmenu="rightClickCoin(event)">🪙</div>
+
+  <p>Left-click OR right-click the coin to earn money!</p>
 
   <div class="shop">
     <h2>🛒 Shop</h2>
@@ -220,7 +222,16 @@
     saveGame();
   }
 
+  // Left-click
   function clickCoin(event) {
+    coins += clickPower;
+    showPop(event.clientX, event.clientY, "+" + clickPower);
+    update();
+  }
+
+  // Right-click
+  function rightClickCoin(event) {
+    event.preventDefault();
     coins += clickPower;
     showPop(event.clientX, event.clientY, "+" + clickPower);
     update();
