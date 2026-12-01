@@ -4,742 +4,456 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fruit Clicker 🍓</title>
+<title>🍓 Fruit Clicker Ultimate</title>
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
-  padding: 20px;
   font-family: Arial, sans-serif;
   text-align: center;
   color: white;
-  background: linear-gradient(135deg,#153c2b,#235a40);
+  background: linear-gradient(135deg, #ff7b54, #ff3e76, #8b42e8);
   min-height: 100vh;
 }
-
-.container {
-  max-width: 950px;
-  margin: auto;
-  padding: 25px;
-  background: #17432f;
-  border: 2px solid #397753;
-  border-radius: 25px;
-  box-shadow: 0 10px 40px #0005;
-}
-
-h1 {
-  color: #ffb8c9;
-  font-size: 40px;
-  text-shadow: 0 0 15px #ff6389;
-}
-
+body.dark { background: linear-gradient(135deg,#171717,#303030,#111); }
+body.forest { background: linear-gradient(135deg,#13804b,#49bd6b,#164d36); }
+body.ocean { background: linear-gradient(135deg,#0077b6,#00b4d8,#023e8a); }
+header { padding: 20px 10px; }
+h1 { font-size: 38px; text-shadow: 3px 3px 4px #0005; }
 .stats {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
+  display:flex; flex-wrap:wrap; justify-content:center;
+  gap:12px; margin:10px;
 }
-
 .stat {
-  background: #285b42;
-  padding: 15px;
-  border-radius: 12px;
-  min-width: 135px;
+  background:#ffffff25; padding:12px 20px;
+  border-radius:14px; font-weight:bold; backdrop-filter:blur(4px);
 }
-
-.stat strong {
-  color: #ffe37b;
-  font-size: 20px;
-}
-
 #fruit {
-  display: inline-block;
-  font-size: 140px;
-  cursor: pointer;
-  user-select: none;
-  filter: drop-shadow(0 0 25px #ff6688);
-  transition: transform .12s;
+  font-size:110px; border:none; background:none;
+  cursor:pointer; transition:transform .08s;
+  user-select:none; touch-action: manipulation;
 }
-
-#fruit:hover { transform: scale(1.08); }
-#fruit:active { transform: scale(.88); }
-
-.section {
-  margin-top: 25px;
-  padding: 20px;
-  background: #205239;
-  border-radius: 18px;
+#fruit:active { transform:scale(.85) rotate(-10deg); }
+button {
+  border:none; border-radius:12px; padding:12px 16px;
+  cursor:pointer; font-weight:bold; font-size:15px;
+  color:white; background:#ffb703;
+  margin:5px; transition:.15s;
 }
-
-.item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: #326b4c;
-  margin: 10px 0;
-  padding: 15px;
-  border-radius: 12px;
-  text-align: left;
+button:hover { transform:scale(1.04); filter:brightness(1.1); }
+button:disabled { opacity:.5; cursor:not-allowed; }
+.panel {
+  background:#ffffff20; backdrop-filter:blur(6px);
+  border-radius:18px; margin:15px auto; padding:18px;
+  width:min(95%,650px);
 }
-
-.item button, .themeButton, .mainButton {
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
-  background: #ffcf58;
-  color: #222;
+.shop-item {
+  background:#ffffff20; border-radius:12px;
+  padding:12px; margin:8px 0; text-align:left;
 }
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+.shop-item button { float:right; }
+.shop-item::after { content:""; display:block; clear:both; }
+.small { font-size:13px; opacity:.85; }
+#golden { display:none; font-size:50px; cursor:pointer; }
+#bossBar {
+  height:25px; background:#444; border-radius:20px; overflow:hidden;
 }
-
-.info {
-  color: #d1e6d8;
-  font-size: 13px;
-  margin-top: 5px;
-}
-
-.pop {
-  position: fixed;
-  pointer-events: none;
-  color: #ffe477;
-  font-size: 25px;
-  font-weight: bold;
-  animation: float 0.8s forwards;
-}
-
-@keyframes float {
-  to { opacity: 0; transform: translateY(-70px); }
-}
-
-#goldTimer {
-  color: #ffea8b;
-  font-weight: bold;
-}
-
-#bossHealthOuter {
-  background: #4b2020;
-  height: 22px;
-  border-radius: 12px;
-  overflow: hidden;
-  margin: 10px 0;
-}
-
 #bossHealth {
-  background: #ff5151;
-  height: 100%;
-  width: 100%;
-  transition: width .2s;
+  height:100%; width:100%; background:#ff3232;
+  transition:width .3s;
 }
-
-.achievement {
-  background: #326b4c;
-  padding: 12px;
-  margin: 8px;
-  border-radius: 10px;
-  text-align: left;
-}
-
-.unlocked {
-  border: 2px solid #ffd54a;
-}
-
-.themeButton { margin: 5px; }
-
-body.pink {
-  background: linear-gradient(135deg,#591c44,#a34279);
-}
-body.pink .container { background: #652850; }
-body.pink .section, body.pink .stat, body.pink .item,
-body.pink .achievement { background: #843a68; }
-
-body.gold {
-  background: linear-gradient(135deg,#543c10,#a37a25);
-}
-body.gold .container { background: #705018; }
-body.gold .section, body.gold .stat, body.gold .item,
-body.gold .achievement { background: #92702a; }
-
-body.light {
-  background: linear-gradient(135deg,#e3f3e5,#b2dbb9);
-  color: #193c29;
-}
-body.light .container { background: #edf9ef; }
-body.light .section, body.light .stat, body.light .item,
-body.light .achievement { background: #c7e7ce; color: #193c29; }
-body.light .info { color: #365a43; }
-
-#reset {
-  margin-top: 25px;
-  padding: 12px;
-  border: none;
-  border-radius: 10px;
-  background: #e55858;
-  color: white;
-  cursor: pointer;
-}
-
-#leaderboardList {
-  padding: 0;
-  list-style-position: inside;
-}
+#message { min-height:25px; font-weight:bold; }
 </style>
 </head>
 <body>
 
-<div class="container">
-
-<h1>🍓 FRUIT CLICKER 🍓</h1>
-<p>Welcome to the fruitiest clicking game ever!</p>
+<header>
+<h1>🍓 FRUIT CLICKER ULTIMATE 🍉</h1>
+<p>Click fruit. Get rich. Become the Fruit Legend!</p>
+</header>
 
 <div class="stats">
-  <div class="stat">🍎 Fruits<br><strong id="coins">0</strong></div>
-  <div class="stat">👆 Per Click<br><strong id="power">1</strong></div>
-  <div class="stat">⚙️ Per Second<br><strong id="cps">0</strong></div>
-  <div class="stat">💎 Gems<br><strong id="gems">0</strong></div>
-  <div class="stat">🌟 Rebirths<br><strong id="rebirths">0</strong></div>
+<div class="stat">🍎 Fruits: <span id="coins">0</span></div>
+<div class="stat">🍏 Per Click: <span id="power">1</span></div>
+<div class="stat">🍌 Per Second: <span id="auto">0</span></div>
+<div class="stat">💎 Gems: <span id="gems">0</span></div>
+<div class="stat">♻️ Rebirths: <span id="rebirths">0</span></div>
 </div>
 
-<br>
+<div id="message"></div>
 
-<div id="fruit" oncontextmenu="rightClick(event)"
-     onclick="clickFruit(event)">🍓</div>
+<div>
+<button onclick="clickFruit()">🍓 CLICK!</button>
+</div>
 
-<p>Left-click, right-click, or double-click!</p>
-<p id="message">Click the fruit to begin!</p>
+<div>
+<button onclick="clickFruit()">Left Click</button>
+<button onclick="clickFruit()">Right Click</button>
+</div>
 
-<div id="goldTimer"></div>
+<div id="golden" onclick="collectGolden()">🌟🍊 GOLDEN FRUIT 🍊🌟</div>
 
-<div class="section">
-<h2>🛒 Fruit Shop</h2>
+<div class="panel">
+<h2>🍎 Fruit Shop</h2>
 <div id="shop"></div>
 </div>
 
-<div class="section">
+<div class="panel">
 <h2>🐾 Fruit Pets</h2>
-<div id="pets"></div>
+<div id="petShop"></div>
 </div>
 
-<div class="section">
-<h2>👹 Fruit Boss</h2>
-<p>Defeat the evil fruit boss for a massive reward!</p>
-<h3 id="bossName">🍊 Citrus Monster</h3>
-<div id="bossHealthOuter"><div id="bossHealth"></div></div>
-<p id="bossText"></p>
-<button class="mainButton" onclick="attackBoss()">⚔️ ATTACK BOSS</button>
+<div class="panel">
+<h2>♻️ Rebirth</h2>
+<p>Reset your fruits and upgrades for a permanent multiplier and gems!</p>
+<p>Cost: <span id="rebirthCost">1000000</span> 🍎</p>
+<button onclick="rebirth()">REBIRTH!</button>
 </div>
 
-<div class="section">
-<h2>🔐 Secret Gem Shop</h2>
-<p class="info">Spend gems on permanent special powers!</p>
+<div class="panel">
+<h2>👑 Fruit Boss</h2>
+<p id="bossName">Fruit Monster</p>
+<p>Boss HP: <span id="bossHP">0</span></p>
+<div id="bossBar"><div id="bossHealth"></div></div>
+<button onclick="attackBoss()">⚔️ ATTACK BOSS</button>
+<button onclick="spawnBoss()">👑 SUMMON BOSS</button>
+</div>
+
+<div class="panel">
+<h2>🔒 Secret Fruit Shop</h2>
+<p>Spend gems on secret powers!</p>
 <div id="secretShop"></div>
 </div>
 
-<div class="section">
-<h2>🌟 Rebirth</h2>
-<p>Rebirth at 100,000 fruits to earn gems and a permanent bonus!</p>
-<button class="mainButton" onclick="rebirth()">REBIRTH</button>
+<div class="panel">
+<h2>🌈 Themes</h2>
+<button onclick="setTheme('')">🍓 Strawberry</button>
+<button onclick="setTheme('dark')">🌑 Dark</button>
+<button onclick="setTheme('forest')">🌳 Forest</button>
+<button onclick="setTheme('ocean')">🌊 Ocean</button>
 </div>
 
-<div class="section">
+<div class="panel">
 <h2>🏆 Achievements</h2>
 <div id="achievements"></div>
 </div>
 
-<div class="section">
-<h2>🏅 Leaderboard</h2>
-<p class="info">Local records saved in this browser.</p>
-<ol id="leaderboardList"></ol>
+<div class="panel">
+<h2>📊 Local Leaderboard</h2>
+<p>Most fruits ever collected on this browser:</p>
+<h3 id="leaderboard">0</h3>
+<p class="small">This leaderboard is saved locally on this device.</p>
 </div>
 
-<div class="section">
-<h2>🎨 Themes</h2>
-<button class="themeButton" onclick="setTheme('')">🌿 Green</button>
-<button class="themeButton" onclick="setTheme('pink')">💗 Pink</button>
-<button class="themeButton" onclick="setTheme('gold')">🟡 Gold</button>
-<button class="themeButton" onclick="setTheme('light')">☀️ Light</button>
-</div>
-
-<button id="reset" onclick="resetGame()">Reset Everything</button>
-
+<div class="panel">
+<button onclick="resetGame()">🗑️ RESET GAME</button>
 </div>
 
 <script>
 let coins = 0;
-let clickPower = 1;
+let power = 1;
 let auto = 0;
 let gems = 0;
 let rebirths = 0;
-let petMultiplier = 1;
-let petCount = 0;
-let earnedTotal = 0;
-let secretMultiplier = 1;
-let theme = "";
+let multiplier = 1;
+let totalClicks = 0;
+let bossHP = 0;
+let bossMax = 0;
+let bossActive = false;
+let goldenClicks = 0;
+let pets = [];
+let achievements = [];
+let secretUpgrades = [];
+let maxCoins = 0;
 
-let goldenFruit = false;
-let goldenTimeout = null;
-let goldenCooldown = false;
+const upgrades = [
+  {name:"🍎 Apple Strength", desc:"+1 click power", cost:10, scale:1.5, type:"click", amount:1},
+  {name:"🍌 Banana Worker", desc:"+1 fruit per second", cost:50, scale:1.6, type:"auto", amount:1},
+  {name:"🍍 Pineapple Power", desc:"+5 click power", cost:200, scale:1.7, type:"click", amount:5},
+  {name:"🥝 Kiwi Blast", desc:"+10 fruit per second", cost:1000, scale:1.8, type:"auto", amount:10},
+  {name:"🍉 Watermelon Farm", desc:"+50 fruit per second", cost:5000, scale:1.9, type:"auto", amount:50},
+  {name:"🍒 Cherry Frenzy", desc:"+100 click power", cost:10000, scale:2, type:"click", amount:100},
 
-let bossHP = 100;
-let bossMaxHP = 100;
-let bossWins = 0;
-let bossName = "🍊 Citrus Monster";
-
-let unlockedAchievements = [];
-let leaderboard = [];
-
-let upgrades = [
-  {name:"🍏 Apple Strength",desc:"+1 click power",cost:50,level:0,type:"click",scale:1.6},
-  {name:"🍌 Banana Worker",desc:"+1 fruit per second",cost:100,level:0,type:"auto",scale:1.7},
-  {name:"🍍 Pineapple Power",desc:"+5 click power",cost:500,level:0,type:"super",scale:2},
-  {name:"🥝 Kiwi Blast",desc:"+25 click power",cost:2500,level:0,type:"mega",scale:2.2},
-  {name:"🍉 Watermelon Farm",desc:"+10 fruits per second",cost:5000,level:0,type:"factory",scale:2.3},
-  {name:"🍒 Cherry Frenzy",desc:"+100 click power",cost:25000,level:0,type:"ultra",scale:2.5}
+  {name:"🍓 Strawberry Juice", desc:"+3 click power", cost:150, scale:1.6, type:"click", amount:3},
+  {name:"🍌 Banana Blender", desc:"+3 fruit per second", cost:750, scale:1.7, type:"auto", amount:3},
+  {name:"🍊 Orange Squeeze", desc:"+15 click power", cost:2000, scale:1.8, type:"click", amount:15},
+  {name:"🥭 Mango Tree", desc:"+20 fruit per second", cost:8000, scale:1.9, type:"auto", amount:20},
+  {name:"🫐 Berry Blast", desc:"+75 click power", cost:15000, scale:2, type:"click", amount:75},
+  {name:"🍇 Grape Vineyard", desc:"+100 fruit per second", cost:50000, scale:2, type:"auto", amount:100},
+  {name:"🥥 Coconut Cannon", desc:"+500 click power", cost:150000, scale:2.2, type:"click", amount:500},
+  {name:"🍑 Peach Paradise", desc:"+500 fruit per second", cost:500000, scale:2.2, type:"auto", amount:500},
+  {name:"🍹 Mega Smoothie", desc:"+2500 click power", cost:2000000, scale:2.5, type:"click", amount:2500},
+  {name:"🌴 Tropical Island", desc:"+5000 fruit per second", cost:10000000, scale:2.5, type:"auto", amount:5000},
+  {name:"🌈 Rainbow Orchard", desc:"+25000 click power", cost:50000000, scale:3, type:"click", amount:25000},
+  {name:"🔥 Fruit Volcano", desc:"+100000 fruit per second", cost:250000000, scale:3, type:"auto", amount:100000}
 ];
 
-let pets = [
-  {name:"🐶 Fruit Puppy",desc:"x1.5 multiplier",cost:1000,mult:1.5},
-  {name:"🐱 Fruit Kitty",desc:"x2 multiplier",cost:10000,mult:2},
-  {name:"🐉 Fruit Dragon",desc:"x3 multiplier",cost:100000,mult:3},
-  {name:"🦄 Fruit Unicorn",desc:"x5 multiplier",cost:1000000,mult:5}
+const petList = [
+  {name:"🐱 Strawberry Cat", cost:5000, bonus:0.1},
+  {name:"🐶 Banana Dog", cost:25000, bonus:0.25},
+  {name:"🐉 Dragon Fruit Dragon", cost:100000, bonus:0.5},
+  {name:"🦄 Rainbow Unicorn", cost:1000000, bonus:1},
+  {name:"🐵 Monkey of Fruits", cost:10000000, bonus:5}
 ];
 
-let secretUpgrades = [
-  {name:"💎 Gem Click",desc:"+10 click power permanently",cost:5,level:0,type:"click"},
-  {name:"💎 Gem Farm",desc:"+5 fruits per second permanently",cost:10,level:0,type:"auto"},
-  {name:"💎 Gem Multiplier",desc+"x1.5 permanent earnings",cost:25,level:0,type:"mult"},
-  {name:"💎 Super Gem",desc+"x2 permanent earnings",cost:100,level:0,type:"mult2"}
+const secretList = [
+  {name:"💎 Gem Multiplier", cost:10, desc:"Double click power", effect:()=>power*=2},
+  {name:"⚡ Speedy Fruit", cost:25, desc:"Add 100 fruit per second", effect:()=>auto+=100},
+  {name:"🔥 Ultimate Juice", cost:50, desc:"Add 1000 click power", effect:()=>power+=1000},
+  {name:"🌟 Golden Touch", cost:100, desc:"Add 10000 fruit per second", effect:()=>auto+=10000},
+  {name:"🌌 Cosmic Fruit", cost:250, desc:"Multiply click power and auto by 5", effect:()=>{power*=5;auto*=5}}
 ];
 
-let achievementList = [
-  {name:"First Fruit",desc:"Earn 1 fruit",goal:1,reward:10,type:"coins"},
-  {name:"Fruit Collector",desc:"Earn 100 fruits",goal:100,reward:50,type:"coins"},
-  {name:"Fruit Rich",desc:"Earn 1,000 fruits",goal:1000,reward:250,type:"coins"},
-  {name:"Fruit Tycoon",desc:"Earn 10,000 fruits",goal:10000,reward:1000,type:"coins"},
-  {name:"Fruit Millionaire",desc:"Earn 1,000,000 fruits",goal:1000000,reward:50000,type:"coins"},
-  {name:"Pet Lover",desc:"Buy a pet",goal:1,reward:500,type:"pet"},
-  {name:"Rebirth Legend",desc:"Rebirth once",goal:1,reward:1000,type:"rebirth"},
-  {name:"Boss Slayer",desc:"Defeat a boss",goal:1,reward:5000,type:"boss"},
-  {name:"Golden Touch",desc:"Click golden fruit",goal:1,reward:2500,type:"gold"}
+const achievementList = [
+  {name:"🍓 First Fruit", check:()=>coins>=1},
+  {name:"🍎 Fruit Collector", check:()=>coins>=1000},
+  {name:"🍉 Fruit Millionaire", check:()=>coins>=1000000},
+  {name:"🖱️ Click Master", check:()=>totalClicks>=100},
+  {name:"👑 Boss Slayer", check:()=>bossActive===false && bossMax>0},
+  {name:"♻️ Reborn", check:()=>rebirths>=1},
+  {name:"💎 Gem Hunter", check:()=>gems>=100},
+  {name:"🐾 Pet Owner", check:()=>pets.length>=1}
 ];
 
-function fmt(n) {
-  n = Math.floor(n);
-  if(n >= 1e15) return (n/1e15).toFixed(2)+"Q";
-  if(n >= 1e12) return (n/1e12).toFixed(2)+"T";
-  if(n >= 1e9) return (n/1e9).toFixed(2)+"B";
-  if(n >= 1e6) return (n/1e6).toFixed(2)+"M";
-  if(n >= 1e3) return (n/1e3).toFixed(2)+"K";
-  return n.toLocaleString();
+function petBonus(){
+  return pets.reduce((sum,p)=>sum+p.bonus,0);
 }
 
-function multiplier() {
-  return petMultiplier * (1 + rebirths * .5) * secretMultiplier;
+function effectiveMultiplier(){
+  return multiplier + petBonus();
 }
 
-function earn(amount,x,y) {
-  let result = Math.floor(amount * multiplier());
-  coins += result;
-  earnedTotal += result;
-  if(x !== undefined) pop(x,y,"+"+fmt(result));
-  checkAchievements();
+function clickFruit(){
+  coins += power * effectiveMultiplier();
+  totalClicks++;
   update();
 }
 
-function clickFruit(event) {
-  if(goldenFruit) {
-    earn(clickPower * 100,event.clientX,event.clientY);
-    goldenFruit = false;
-    document.getElementById("fruit").textContent = "🍓";
-    document.getElementById("message").textContent = "✨ GOLDEN FRUIT! ✨";
-    clearTimeout(goldenTimeout);
-    checkAchievements();
-  } else {
-    earn(clickPower,event.clientX,event.clientY);
+document.getElementById("fruit").onclick = clickFruit;
+document.getElementById("fruit").oncontextmenu = e=>{
+  e.preventDefault();
+  clickFruit();
+};
+
+function buyUpgrade(i){
+  let u=upgrades[i];
+  if(coins>=u.cost){
+    coins-=u.cost;
+    if(u.type==="click") power+=u.amount;
+    if(u.type==="auto") auto+=u.amount;
+    u.cost=Math.ceil(u.cost*u.scale);
+    update();
   }
 }
 
-function rightClick(event) {
-  event.preventDefault();
-  clickFruit(event);
+function buyPet(i){
+  let p=petList[i];
+  if(coins>=p.cost && !pets.some(x=>x.name===p.name)){
+    coins-=p.cost;
+    pets.push(p);
+    update();
+  }
 }
 
-function pop(x,y,text) {
-  let p = document.createElement("div");
-  p.className = "pop";
-  p.textContent = text;
-  p.style.left = x+"px";
-  p.style.top = y+"px";
-  document.body.appendChild(p);
-  setTimeout(()=>p.remove(),800);
+function rebirth(){
+  let cost=1000000*Math.pow(10,rebirths);
+  if(coins>=cost){
+    coins=0;
+    power=1;
+    auto=0;
+    upgrades.forEach(u=>{
+      u.cost=u.name==="🍎 Apple Strength"?10:
+      u.name==="🍌 Banana Worker"?50:
+      u.name==="🍍 Pineapple Power"?200:
+      u.name==="🥝 Kiwi Blast"?1000:
+      u.name==="🍉 Watermelon Farm"?5000:
+      u.name==="🍒 Cherry Frenzy"?10000:
+      u.name==="🍓 Strawberry Juice"?150:
+      u.name==="🍌 Banana Blender"?750:
+      u.name==="🍊 Orange Squeeze"?2000:
+      u.name==="🥭 Mango Tree"?8000:
+      u.name==="🫐 Berry Blast"?15000:
+      u.name==="🍇 Grape Vineyard"?50000:
+      u.name==="🥥 Coconut Cannon"?150000:
+      u.name==="🍑 Peach Paradise"?500000:
+      u.name==="🍹 Mega Smoothie"?2000000:
+      u.name==="🌴 Tropical Island"?10000000:
+      u.name==="🌈 Rainbow Orchard"?50000000:
+      250000000;
+    });
+    rebirths++;
+    multiplier*=2;
+    gems+=10*rebirths;
+    update();
+  }
 }
 
-function update() {
-  document.getElementById("coins").textContent = fmt(coins);
-  document.getElementById("power").textContent = fmt(clickPower*multiplier());
-  document.getElementById("cps").textContent = fmt(auto*multiplier());
-  document.getElementById("gems").textContent = fmt(gems);
-  document.getElementById("rebirths").textContent = rebirths;
-
-  renderShop();
-  renderPets();
-  renderSecretShop();
-  renderAchievements();
-  renderLeaderboard();
-  renderBoss();
-  saveGame();
-}
-
-function renderShop() {
-  let s = document.getElementById("shop");
-  s.innerHTML = "";
-
-  upgrades.forEach((u,i)=>{
-    let d = document.createElement("div");
-    d.className = "item";
-
-    let info = document.createElement("div");
-    info.innerHTML = "<strong>"+u.name+"</strong><div class='info'>"+
-      u.desc+"</div><div class='info'>Level: "+u.level+"</div>";
-
-    let b = document.createElement("button");
-    b.textContent = "Buy: "+fmt(u.cost);
-    b.disabled = coins < u.cost;
-    b.onclick = ()=>buyUpgrade(i);
-
-    d.append(info,b);
-    s.appendChild(d);
-  });
-}
-
-function buyUpgrade(i) {
-  let u = upgrades[i];
-  if(coins < u.cost) return;
-
-  coins -= u.cost;
-  u.level++;
-
-  if(u.type==="click") clickPower+=1;
-  if(u.type==="super") clickPower+=5;
-  if(u.type==="mega") clickPower+=25;
-  if(u.type==="ultra") clickPower+=100;
-  if(u.type==="auto") auto+=1;
-  if(u.type==="factory") auto+=10;
-
-  u.cost = Math.floor(u.cost*u.scale);
+function spawnBoss(){
+  if(bossActive) return;
+  bossMax=Math.ceil(10000*(1+rebirths)*Math.max(1,power/10));
+  bossHP=bossMax;
+  bossActive=true;
+  document.getElementById("bossName").textContent=
+    ["🍉 Watermelon Titan","🐉 Dragon Fruit Beast","🍍 Pineapple King","🥭 Mango Monster"][Math.floor(Math.random()*4)];
   update();
 }
 
-function renderPets() {
-  let s = document.getElementById("pets");
-  s.innerHTML = "";
-
-  pets.forEach((p,i)=>{
-    let d = document.createElement("div");
-    d.className = "item";
-
-    let info = document.createElement("div");
-    info.innerHTML = "<strong>"+p.name+"</strong><div class='info'>"+
-      p.desc+"</div>";
-
-    let b = document.createElement("button");
-    b.textContent = "Buy: "+fmt(p.cost);
-    b.disabled = coins < p.cost;
-    b.onclick = ()=>buyPet(i);
-
-    d.append(info,b);
-    s.appendChild(d);
-  });
-}
-
-function buyPet(i) {
-  let p = pets[i];
-  if(coins < p.cost) return;
-
-  coins -= p.cost;
-  petMultiplier *= p.mult;
-  petCount++;
-  p.cost = Math.floor(p.cost*2.5);
-  checkAchievements();
-  update();
-}
-
-function renderSecretShop() {
-  let s = document.getElementById("secretShop");
-  s.innerHTML = "";
-
-  secretUpgrades.forEach((u,i)=>{
-    let d = document.createElement("div");
-    d.className = "item";
-
-    let info = document.createElement("div");
-    info.innerHTML = "<strong>"+u.name+"</strong><div class='info'>"+
-      u.desc+"</div><div class='info'>Purchased: "+u.level+"</div>";
-
-    let b = document.createElement("button");
-    b.textContent = "Buy: "+u.cost+" 💎";
-    b.disabled = gems < u.cost;
-    b.onclick = ()=>buySecret(i);
-
-    d.append(info,b);
-    s.appendChild(d);
-  });
-}
-
-function buySecret(i) {
-  let u = secretUpgrades[i];
-  if(gems < u.cost) return;
-
-  gems -= u.cost;
-  u.level++;
-
-  if(u.type==="click") clickPower+=10;
-  if(u.type==="auto") auto+=5;
-  if(u.type==="mult") secretMultiplier*=1.5;
-  if(u.type==="mult2") secretMultiplier*=2;
-
-  u.cost = Math.floor(u.cost*2);
-  update();
-}
-
-function rebirth() {
-  if(coins < 100000) {
-    alert("You need 100,000 fruits to rebirth!");
+function attackBoss(){
+  if(!bossActive){
+    message("Summon a boss first!");
     return;
   }
-
-  if(!confirm("Rebirth? You'll reset coins and regular upgrades, but gain gems and a permanent bonus!")) return;
-
-  let reward = Math.max(1,Math.floor(coins/100000));
-  gems += reward;
-  rebirths++;
-
-  coins = 0;
-  clickPower = 1;
-  auto = 0;
-  petMultiplier = 1;
-  petCount = 0;
-
-  upgrades.forEach(u=>{
-    u.level=0;
-    if(u.type==="click") u.cost=50;
-    if(u.type==="auto") u.cost=100;
-    if(u.type==="super") u.cost=500;
-    if(u.type==="mega") u.cost=2500;
-    if(u.type==="factory") u.cost=5000;
-    if(u.type==="ultra") u.cost=25000;
-  });
-
-  pets.forEach(p=>{
-    if(p.name==="🐶 Fruit Puppy") p.cost=1000;
-    if(p.name==="🐱 Fruit Kitty") p.cost=10000;
-    if(p.name==="🐉 Fruit Dragon") p.cost=100000;
-    if(p.name==="🦄 Fruit Unicorn") p.cost=1000000;
-  });
-
-  checkAchievements();
-  alert("You earned "+reward+" gems!");
-  update();
-}
-
-function renderBoss() {
-  document.getElementById("bossName").textContent = bossName;
-  document.getElementById("bossHealth").style.width =
-    Math.max(0,bossHP/bossMaxHP*100)+"%";
-
-  document.getElementById("bossText").textContent =
-    "HP: "+fmt(bossHP)+" / "+fmt(bossMaxHP)+" | Bosses defeated: "+bossWins;
-}
-
-function attackBoss() {
-  let damage = Math.max(1,Math.floor(clickPower*multiplier()));
-
-  bossHP -= damage;
-
-  if(bossHP <= 0) {
-    bossWins++;
-    coins += Math.floor(5000*multiplier());
-    gems += 2;
-    earnedTotal += 5000;
-    bossMaxHP = Math.floor(bossMaxHP*1.8);
-    bossHP = bossMaxHP;
-
-    let bosses = ["🍊 Citrus Monster","🍌 Banana Beast","🍉 Melon Titan",
-                  "🥝 Kiwi King","🍍 Pineapple Destroyer","🍒 Cherry Demon"];
-    bossName = bosses[bossWins % bosses.length];
-
-    document.getElementById("message").textContent =
-      "🏆 BOSS DEFEATED! +5,000 fruits and 2 gems!";
-    checkAchievements();
-  } else {
-    document.getElementById("message").textContent =
-      "⚔️ You dealt "+fmt(damage)+" damage!";
+  bossHP-=power*effectiveMultiplier();
+  if(bossHP<=0){
+    bossHP=0;
+    bossActive=false;
+    coins+=bossMax;
+    gems+=10+rebirths*5;
+    message("🏆 BOSS DEFEATED! Rewards collected!");
   }
-
   update();
 }
 
-function checkAchievements() {
-  achievementList.forEach((a,i)=>{
-    let done = false;
-
-    if(a.type==="coins") done = earnedTotal>=a.goal;
-    if(a.type==="pet") done = petCount>=a.goal;
-    if(a.type==="rebirth") done = rebirths>=a.goal;
-    if(a.type==="boss") done = bossWins>=a.goal;
-    if(a.type==="gold") done = goldenClicks>=a.goal;
-
-    if(done && !unlockedAchievements.includes(i)) {
-      unlockedAchievements.push(i);
-      coins += a.reward;
-      document.getElementById("message").textContent =
-        "🏆 "+a.name+" unlocked! +"+fmt(a.reward)+" fruits!";
-    }
-  });
+function buySecret(i){
+  let s=secretList[i];
+  if(gems>=s.cost && !secretUpgrades.includes(i)){
+    gems-=s.cost;
+    s.effect();
+    secretUpgrades.push(i);
+    update();
+  }
 }
 
-let goldenClicks = 0;
-
-function renderAchievements() {
-  let s = document.getElementById("achievements");
-  s.innerHTML = "";
-
-  achievementList.forEach((a,i)=>{
-    let d = document.createElement("div");
-    d.className = "achievement";
-
-    if(unlockedAchievements.includes(i)) d.classList.add("unlocked");
-
-    d.innerHTML =
-      "<strong>"+(unlockedAchievements.includes(i)?"🏆":"🔒")+" "+
-      a.name+"</strong><div class='info'>"+a.desc+
-      " | Reward: "+fmt(a.reward)+" fruits</div>";
-
-    s.appendChild(d);
-  });
+function setTheme(theme){
+  document.body.className=theme;
+  localStorage.setItem("fruitTheme",theme);
 }
 
-function startGoldenFruit() {
-  if(goldenCooldown) return;
-
-  goldenCooldown = true;
-  setTimeout(()=>{
-    goldenCooldown = false;
-
-    if(Math.random() < .35) {
-      goldenFruit = true;
-      document.getElementById("fruit").textContent = "🌟🍓";
-      document.getElementById("goldTimer").textContent =
-        "GOLDEN FRUIT! CLICK IT NOW!";
-
-      goldenTimeout = setTimeout(()=>{
-        goldenFruit = false;
-        document.getElementById("fruit").textContent = "🍓";
-        document.getElementById("goldTimer").textContent = "";
-      },10000);
-    }
-  },15000);
+function collectGolden(){
+  coins+=power*100*effectiveMultiplier();
+  gems+=1;
+  goldenClicks++;
+  document.getElementById("golden").style.display="none";
+  update();
 }
 
-function setTheme(t) {
-  theme = t;
-  document.body.className = t;
-  saveGame();
+function message(txt){
+  document.getElementById("message").textContent=txt;
+  setTimeout(()=>document.getElementById("message").textContent="",2500);
 }
 
-function renderLeaderboard() {
-  let l = document.getElementById("leaderboardList");
-  l.innerHTML = "";
-
-  leaderboard.sort((a,b)=>b.score-a.score);
-
-  leaderboard.slice(0,10).forEach(entry=>{
-    let li = document.createElement("li");
-    li.textContent = entry.name+" — "+fmt(entry.score)+" fruits";
-    l.appendChild(li);
-  });
+function resetGame(){
+  if(confirm("Are you sure you want to reset EVERYTHING?")){
+    localStorage.removeItem("fruitClickerUltimate");
+    location.reload();
+  }
 }
 
-function saveScore() {
-  let existing = leaderboard.find(x=>x.name==="You");
+function update(){
+  maxCoins=Math.max(maxCoins,coins);
 
-  if(existing) existing.score = Math.max(existing.score,earnedTotal);
-  else leaderboard.push({name:"You",score:earnedTotal});
+  document.getElementById("coins").textContent=Math.floor(coins).toLocaleString();
+  document.getElementById("power").textContent=Math.floor(power*effectiveMultiplier()).toLocaleString();
+  document.getElementById("auto").textContent=Math.floor(auto*effectiveMultiplier()).toLocaleString();
+  document.getElementById("gems").textContent=gems.toLocaleString();
+  document.getElementById("rebirths").textContent=rebirths;
+  document.getElementById("rebirthCost").textContent=(1000000*Math.pow(10,rebirths)).toLocaleString();
+  document.getElementById("bossHP").textContent=Math.max(0,Math.ceil(bossHP)).toLocaleString();
+  document.getElementById("bossHealth").style.width=(bossActive?Math.max(0,bossHP/bossMax*100):0)+"%";
+  document.getElementById("leaderboard").textContent=maxCoins.toLocaleString();
 
-  leaderboard.sort((a,b)=>b.score-a.score);
-  leaderboard = leaderboard.slice(0,10);
-}
+  document.getElementById("shop").innerHTML=upgrades.map((u,i)=>`
+    <div class="shop-item">
+      <b>${u.name}</b><br>${u.desc}<br>
+      <span class="small">Cost: ${u.cost.toLocaleString()} 🍎</span>
+      <button onclick="buyUpgrade(${i})" ${coins<u.cost?"disabled":""}>BUY</button>
+    </div>`).join("");
 
-function saveGame() {
-  saveScore();
+  document.getElementById("petShop").innerHTML=petList.map((p,i)=>`
+    <div class="shop-item">
+      <b>${p.name}</b><br>
+      <span class="small">Bonus: +${p.bonus*100}% multiplier | Cost: ${p.cost.toLocaleString()} 🍎</span>
+      <button onclick="buyPet(${i})" ${coins<p.cost||pets.some(x=>x.name===p.name)?"disabled":""}>
+      ${pets.some(x=>x.name===p.name)?"OWNED":"BUY"}
+      </button>
+    </div>`).join("");
 
-  localStorage.setItem("fruitClickerSave",JSON.stringify({
-    coins,clickPower,auto,gems,rebirths,petMultiplier,petCount,
-    earnedTotal,secretMultiplier,theme,unlockedAchievements,
-    upgrades,pets,secretUpgrades,leaderboard,
-    bossHP,bossMaxHP,bossWins,bossName,goldenClicks
+  document.getElementById("secretShop").innerHTML=secretList.map((s,i)=>`
+    <div class="shop-item">
+      <b>${s.name}</b><br>${s.desc}<br>
+      <span class="small">Cost: ${s.cost} 💎</span>
+      <button onclick="buySecret(${i})" ${gems<s.cost||secretUpgrades.includes(i)?"disabled":""}>
+      ${secretUpgrades.includes(i)?"OWNED":"BUY"}
+      </button>
+    </div>`).join("");
+
+  document.getElementById("achievements").innerHTML=achievementList.map(a=>
+    `<p>${a.check()?"✅":"🔒"} ${a.name}</p>`).join("");
+
+  localStorage.setItem("fruitClickerUltimate",JSON.stringify({
+    coins,power,auto,gems,rebirths,multiplier,totalClicks,
+    bossHP,bossMax,bossActive,goldenClicks,pets,
+    secretUpgrades,maxCoins,
+    upgradeCosts:upgrades.map(u=>u.cost),
+    theme:document.body.className
   }));
 }
 
-function loadGame() {
-  let saved = localStorage.getItem("fruitClickerSave");
-  if(!saved) return;
-
-  try {
-    let d = JSON.parse(saved);
-
-    coins=d.coins??0;
-    clickPower=d.clickPower??1;
-    auto=d.auto??0;
-    gems=d.gems??0;
-    rebirths=d.rebirths??0;
-    petMultiplier=d.petMultiplier??1;
-    petCount=d.petCount??0;
-    earnedTotal=d.earnedTotal??0;
-    secretMultiplier=d.secretMultiplier??1;
-    theme=d.theme??"";
-    unlockedAchievements=d.unlockedAchievements??[];
-    leaderboard=d.leaderboard??[];
-    bossHP=d.bossHP??100;
-    bossMaxHP=d.bossMaxHP??100;
-    bossWins=d.bossWins??0;
-    bossName=d.bossName??"🍊 Citrus Monster";
-    goldenClicks=d.goldenClicks??0;
-
-    if(d.upgrades) upgrades=d.upgrades;
-    if(d.pets) pets=d.pets;
-    if(d.secretUpgrades) secretUpgrades=d.secretUpgrades;
-
-    setTheme(theme);
-  } catch(e) {
-    console.log("Save loading error.");
-  }
-}
-
-function resetGame() {
-  if(!confirm("Delete all fruit progress?")) return;
-  localStorage.removeItem("fruitClickerSave");
-  location.reload();
-}
-
-document.getElementById("fruit").addEventListener("click",()=>{
-  if(goldenFruit) goldenClicks++;
-});
-
+// Autosave and auto fruit
 setInterval(()=>{
-  if(auto>0) earn(auto);
+  coins+=auto*effectiveMultiplier();
+  update();
 },1000);
 
-setInterval(startGoldenFruit,1000);
+// Golden fruit appears randomly
+setInterval(()=>{
+  if(Math.random()<0.25){
+    const g=document.getElementById("golden");
+    g.style.display="block";
+    setTimeout(()=>g.style.display="none",7000);
+  }
+},15000);
+
+// Double click bonus
+document.getElementById("fruit").addEventListener("dblclick",()=>{
+  coins+=power*10*effectiveMultiplier();
+  message("⚡ DOUBLE CLICK BONUS!");
+  update();
+});
+
+// Right-click fruit
+document.getElementById("fruit").addEventListener("contextmenu",e=>{
+  e.preventDefault();
+  clickFruit();
+});
+
+function loadGame(){
+  let s=localStorage.getItem("fruitClickerUltimate");
+  if(!s)return;
+  try{
+    let d=JSON.parse(s);
+    coins=d.coins||0;
+    power=d.power||1;
+    auto=d.auto||0;
+    gems=d.gems||0;
+    rebirths=d.rebirths||0;
+    multiplier=d.multiplier||1;
+    totalClicks=d.totalClicks||0;
+    bossHP=d.bossHP||0;
+    bossMax=d.bossMax||0;
+    bossActive=d.bossActive||false;
+    goldenClicks=d.goldenClicks||0;
+    pets=d.pets||[];
+    secretUpgrades=d.secretUpgrades||[];
+    maxCoins=d.maxCoins||0;
+    if(d.upgradeCosts) upgrades.forEach((u,i)=>u.cost=d.upgradeCosts[i]||u.cost);
+    document.body.className=d.theme||"";
+  }catch(e){}
+}
 
 loadGame();
 update();
 </script>
 </body>
 </html>
+
