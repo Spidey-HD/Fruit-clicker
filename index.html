@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coin Clicker</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    background: linear-gradient(135deg, #10152c, #242b52);
+    min-height: 100vh;
+    text-align: center;
+    padding: 30px 15px;
+  }
+
+  h1 {
+    font-size: 42px;
+    color: #ffd54a;
+    text-shadow: 0 0 15px #ffb300;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: auto;
+    background: #1c2342;
+    padding: 25px;
+    border-radius: 22px;
+    box-shadow: 0 10px 40px #0006;
+  }
+
+  #coins {
+    font-size: 48px;
+    font-weight: bold;
+    color: #ffdc55;
+    margin: 15px;
+  }
+
+  #cps {
+    color: #9de4ff;
+    margin-bottom: 25px;
+  }
+
+  #coin {
+    font-size: 130px;
+    cursor: pointer;
+    user-select: none;
+    display: inline-block;
+    transition: transform 0.1s;
+    filter: drop-shadow(0 0 20px #ffbb33);
+  }
+
+  #coin:hover { transform: scale(1.08); }
+  #coin:active { transform: scale(0.88); }
+
+  .shop {
+    margin-top: 30px;
+    text-align: left;
+  }
+
+  .shop h2 { text-align: center; }
+
+  .upgrade {
+    background: #303a68;
+    margin: 12px 0;
+    padding: 16px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .upgrade button {
+    background: #ffd54a;
+    border: none;
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 110px;
+  }
+
+  .upgrade button:hover { background: #ffea85; }
+
+  .upgrade button:disabled {
+    background: #777;
+    cursor: not-allowed;
+    color: #ddd;
+  }
+
+  .info {
+    font-size: 13px;
+    color: #c5cce8;
+    margin-top: 5px;
+  }
+
+  #reset {
+    margin-top: 25px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #f06464;
+    color: white;
+    cursor: pointer;
+  }
+
+  .pop {
+    position: fixed;
+    pointer-events: none;
+    color: #ffdc55;
+    font-size: 26px;
+    font-weight: bold;
+    animation: floatUp 0.7s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-70px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🪙 Coin Clicker</h1>
+
+  <div id="coins">0 Coins</div>
+  <div id="cps">0 coins per second</div>
+
+  <div id="coin" onclick="clickCoin(event)">🪙</div>
+  <p>Click the coin to earn money!</p>
+
+  <div class="shop">
+    <h2>🛒 Shop</h2>
+
+    <div class="upgrade">
+      <div>
+        <strong>💪 Stronger Click</strong>
+        <div class="info">+1 coin per click</div>
+        <div class="info" id="clickLevel">Level: 0</div>
+      </div>
+      <button id="clickButton" onclick="buyClickUpgrade()">Buy: 50</button>
+    </div>
+
+    <div class="upgrade">
+      <div>
+        <strong>🤖 Auto Clicker</strong>
+        <div class="info">+1 coin per second</div>
+        <div class="info" id="autoLevel">Owned: 0</div>
+      </div>
+      <button id="autoButton" onclick="buyAuto()">Buy: 100</button>
+    </div>
+
+    <div class="upgrade">
+      <div>
+        <strong>🚀 Super Click</strong>
+        <div class="info">+5 coins per click</div>
+        <div class="info" id="superLevel">Level: 0</div>
+      </div>
+      <button id="superButton" onclick="buySuper()">Buy: 500</button>
+    </div>
+  </div>
+
+  <button id="reset" onclick="resetGame()">Reset Game</button>
+</div>
+
+<script>
+  let coins = 0;
+  let clickPower = 1;
+  let auto = 0;
+  let clickLevel = 0;
+  let superLevel = 0;
+
+  let clickCost = 50;
+  let autoCost = 100;
+  let superCost = 500;
+
+  function format(n) {
+    return Math.floor(n).toLocaleString();
+  }
+
+  function update() {
+    document.getElementById("coins").textContent =
+      format(coins) + " Coins";
+
+    document.getElementById("cps").textContent =
+      auto + " coins per second";
+
+    document.getElementById("clickLevel").textContent =
+      "Level: " + clickLevel;
+
+    document.getElementById("autoLevel").textContent =
+      "Owned: " + auto;
+
+    document.getElementById("superLevel").textContent =
+      "Level: " + superLevel;
+
+    document.getElementById("clickButton").textContent =
+      "Buy: " + format(clickCost);
+
+    document.getElementById("autoButton").textContent =
+      "Buy: " + format(autoCost);
+
+    document.getElementById("superButton").textContent =
+      "Buy: " + format(superCost);
+
+    document.getElementById("clickButton").disabled =
+      coins < clickCost;
+
+    document.getElementById("autoButton").disabled =
+      coins < autoCost;
+
+    document.getElementById("superButton").disabled =
+      coins < superCost;
+
+    saveGame();
+  }
+
+  function clickCoin(event) {
+    coins += clickPower;
+    showPop(event.clientX, event.clientY, "+" + clickPower);
+    update();
+  }
+
+  function showPop(x, y, text) {
+    let pop = document.createElement("div");
+    pop.className = "pop";
+    pop.textContent = text;
+    pop.style.left = x + "px";
+    pop.style.top = y + "px";
+    document.body.appendChild(pop);
+
+    setTimeout(() => pop.remove(), 700);
+  }
+
+  function buyClickUpgrade() {
+    if (coins >= clickCost) {
+      coins -= clickCost;
+      clickPower += 1;
+      clickLevel++;
+      clickCost = Math.floor(clickCost * 1.6);
+      update();
+    }
+  }
+
+  function buyAuto() {
+    if (coins >= autoCost) {
+      coins -= autoCost;
+      auto++;
+      autoCost = Math.floor(autoCost * 1.7);
+      update();
+    }
+  }
+
+  function buySuper() {
+    if (coins >= superCost) {
+      coins -= superCost;
+      clickPower += 5;
+      superLevel++;
+      superCost = Math.floor(superCost * 2);
+      update();
+    }
+  }
+
+  function resetGame() {
+    if (confirm("Are you sure you want to reset all your progress?")) {
+      coins = 0;
+      clickPower = 1;
+      auto = 0;
+      clickLevel = 0;
+      superLevel = 0;
+      clickCost = 50;
+      autoCost = 100;
+      superCost = 500;
+      localStorage.removeItem("coinClickerSave");
+      update();
+    }
+  }
+
+  function saveGame() {
+    localStorage.setItem("coinClickerSave", JSON.stringify({
+      coins, clickPower, auto, clickLevel, superLevel,
+      clickCost, autoCost, superCost
+    }));
+  }
+
+  function loadGame() {
+    let saved = localStorage.getItem("coinClickerSave");
+    if (saved) {
+      try {
+        let data = JSON.parse(saved);
+        coins = data.coins ?? 0;
+        clickPower = data.clickPower ?? 1;
+        auto = data.auto ?? 0;
+        clickLevel = data.clickLevel ?? 0;
+        superLevel = data.superLevel ?? 0;
+        clickCost = data.clickCost ?? 50;
+        autoCost = data.autoCost ?? 100;
+        superCost = data.superCost ?? 500;
+      } catch (e) {
+        console.log("Save could not be loaded.");
+      }
+    }
+  }
+
+  setInterval(() => {
+    coins += auto;
+    update();
+  }, 1000);
+
+  loadGame();
+  update();
+</script>
+
+</body>
+</html>
