@@ -29,9 +29,11 @@ h1 { font-size: 38px; text-shadow: 3px 3px 4px #0005; }
   border-radius:14px; font-weight:bold; backdrop-filter:blur(4px);
 }
 #fruit {
-  font-size:110px; border:none; background:none;
+  font-size:110px; border:none; background:#ffffff25;
+  border-radius:50%; width:180px; height:180px;
   cursor:pointer; transition:transform .08s;
   user-select:none; touch-action: manipulation;
+  box-shadow:0 12px 35px #0003;
 }
 #fruit:active { transform:scale(.85) rotate(-10deg); }
 button {
@@ -63,6 +65,10 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   transition:width .3s;
 }
 #message { min-height:25px; font-weight:bold; }
+#upgradeSearch {
+  padding:10px; width:90%; border-radius:10px;
+  border:none; margin-bottom:10px;
+}
 </style>
 </head>
 <body>
@@ -82,19 +88,19 @@ button:disabled { opacity:.5; cursor:not-allowed; }
 
 <div id="message"></div>
 
+<!-- ONE FRUIT BUTTON: LEFT-CLICK OR RIGHT-CLICK -->
 <div>
-<button onclick="clickFruit()">🍓 CLICK!</button>
-</div>
-
-<div>
-<button onclick="clickFruit()">Left Click</button>
-<button onclick="clickFruit()">Right Click</button>
+<button id="fruit" aria-label="Click the strawberry">
+🍓
+<span style="display:block;font-size:14px;">CLICK / RIGHT-CLICK</span>
+</button>
 </div>
 
 <div id="golden" onclick="collectGolden()">🌟🍊 GOLDEN FRUIT 🍊🌟</div>
 
 <div class="panel">
-<h2>🍎 Fruit Shop</h2>
+<h2>🍎 Fruit Shop <span id="upgradeCount"></span></h2>
+<input id="upgradeSearch" placeholder="🔎 Search upgrades..." oninput="renderShop()">
 <div id="shop"></div>
 </div>
 
@@ -162,7 +168,6 @@ let bossMax = 0;
 let bossActive = false;
 let goldenClicks = 0;
 let pets = [];
-let achievements = [];
 let secretUpgrades = [];
 let maxCoins = 0;
 
@@ -173,7 +178,6 @@ const upgrades = [
   {name:"🥝 Kiwi Blast", desc:"+10 fruit per second", cost:1000, scale:1.8, type:"auto", amount:10},
   {name:"🍉 Watermelon Farm", desc:"+50 fruit per second", cost:5000, scale:1.9, type:"auto", amount:50},
   {name:"🍒 Cherry Frenzy", desc:"+100 click power", cost:10000, scale:2, type:"click", amount:100},
-
   {name:"🍓 Strawberry Juice", desc:"+3 click power", cost:150, scale:1.6, type:"click", amount:3},
   {name:"🍌 Banana Blender", desc:"+3 fruit per second", cost:750, scale:1.7, type:"auto", amount:3},
   {name:"🍊 Orange Squeeze", desc:"+15 click power", cost:2000, scale:1.8, type:"click", amount:15},
@@ -185,8 +189,42 @@ const upgrades = [
   {name:"🍹 Mega Smoothie", desc:"+2500 click power", cost:2000000, scale:2.5, type:"click", amount:2500},
   {name:"🌴 Tropical Island", desc:"+5000 fruit per second", cost:10000000, scale:2.5, type:"auto", amount:5000},
   {name:"🌈 Rainbow Orchard", desc:"+25000 click power", cost:50000000, scale:3, type:"click", amount:25000},
-  {name:"🔥 Fruit Volcano", desc:"+100000 fruit per second", cost:250000000, scale:3, type:"auto", amount:100000}
+  {name:"🔥 Fruit Volcano", desc:"+100000 fruit per second", cost:250000000, scale:3, type:"auto", amount:100000},
+
+  {name:"🍋 Lemonade Stand", desc:"+250 click power", cost:750000, baseCost:750000, scale:2.4, type:"click", amount:250},
+  {name:"🍈 Melon Mixer", desc:"+2500 fruit per second", cost:3000000, baseCost:3000000, scale:2.55, type:"auto", amount:2500},
+  {name:"🍏 Apple Galaxy", desc:"+1000 click power", cost:15000000, baseCost:15000000, scale:2.7, type:"click", amount:1000},
+  {name:"🍊 Citrus Factory", desc:"+15000 fruit per second", cost:75000000, baseCost:75000000, scale:2.85, type:"auto", amount:15000},
+  {name:"🍓 Strawberry Rocket", desc:"+7500 click power", cost:250000000, baseCost:250000000, scale:2.4, type:"click", amount:7500},
+  {name:"🍍 Pineapple Palace", desc:"+50000 fruit per second", cost:1000000000, baseCost:1000000000, scale:2.55, type:"auto", amount:50000},
+  {name:"🫐 Blueberry Universe", desc:"+50000 click power", cost:5000000000, baseCost:5000000000, scale:2.7, type:"click", amount:50000},
+  {name:"🥝 Kiwi Kingdom", desc:"+250000 fruit per second", cost:25000000000, baseCost:25000000000, scale:2.85, type:"auto", amount:250000},
+  {name:"🍒 Cherry Comet", desc:"+250000 click power", cost:100000000000, baseCost:100000000000, scale:2.4, type:"click", amount:250000},
+  {name:"🍌 Banana Planet", desc:"+1000000 fruit per second", cost:500000000000, baseCost:500000000000, scale:2.55, type:"auto", amount:1000000},
+  {name:"🥭 Mango Meteor", desc:"+1000000 click power", cost:2500000000000, baseCost:2500000000000, scale:2.7, type:"click", amount:1000000},
+  {name:"🍉 Watermelon Wizard", desc:"+5000000 fruit per second", cost:10000000000000, baseCost:10000000000000, scale:2.85, type:"auto", amount:5000000},
+  {name:"🍇 Grape Galaxy", desc:"+5000000 click power", cost:50000000000000, baseCost:50000000000000, scale:2.4, type:"click", amount:5000000},
+  {name:"🥥 Coconut Castle", desc:"+25000000 fruit per second", cost:250000000000000, baseCost:250000000000000, scale:2.55, type:"auto", amount:25000000},
+  {name:"🍑 Peach Portal", desc:"+25000000 click power", cost:1000000000000000, baseCost:1000000000000000, scale:2.7, type:"click", amount:25000000},
+  {name:"🍋 Lemon Lightning", desc:"+100000000 fruit per second", cost:5000000000000000, baseCost:5000000000000000, scale:2.85, type:"auto", amount:100000000},
+  {name:"🍓 Super Strawberry", desc:"+100000000 click power", cost:25000000000000000, baseCost:25000000000000000, scale:2.4, type:"click", amount:100000000},
+  {name:"🌴 Jungle Empire", desc:"+500000000 fruit per second", cost:100000000000000000, baseCost:100000000000000000, scale:2.55, type:"auto", amount:500000000},
+  {name:"🌟 Starfruit Starship", desc:"+500000000 click power", cost:500000000000000000, baseCost:500000000000000000, scale:2.7, type:"click", amount:500000000},
+  {name:"🪐 Fruit Moonbase", desc:"+2500000000 fruit per second", cost:2500000000000000000, baseCost:2500000000000000000, scale:2.85, type:"auto", amount:2500000000},
+  {name:"💫 Comet Orchard", desc:"+2500000000 click power", cost:10000000000000000000, baseCost:10000000000000000000, scale:2.4, type:"click", amount:2500000000},
+  {name:"🌌 Galactic Smoothie", desc:"+25000000000 fruit per second", cost:50000000000000000000, baseCost:50000000000000000000, scale:2.55, type:"auto", amount:25000000000},
+  {name:"👑 Fruit Kingdom", desc:"+25000000000 click power", cost:250000000000000000000, baseCost:250000000000000000000, scale:2.7, type:"click", amount:25000000000},
+  {name:"🧪 Quantum Juice Lab", desc:"+250000000000 fruit per second", cost:1000000000000000000000, baseCost:1000000000000000000000, scale:2.85, type:"auto", amount:250000000000},
+  {name:"💎 Crystal Fruit Mine", desc:"+250000000000 click power", cost:5000000000000000000000, baseCost:5000000000000000000000, scale:2.4, type:"click", amount:250000000000},
+  {name:"🌈 Rainbow Dimension", desc:"+2500000000000 fruit per second", cost:25000000000000000000000, baseCost:25000000000000000000000, scale:2.55, type:"auto", amount:2500000000000},
+  {name:"🛸 UFO Fruit Farm", desc:"+2500000000000 click power", cost:100000000000000000000000, baseCost:100000000000000000000000, scale:2.7, type:"click", amount:2500000000000},
+  {name:"🔥 Eternal Fruit Flame", desc:"+25000000000000 fruit per second", cost:500000000000000000000000, baseCost:500000000000000000000000, scale:2.85, type:"auto", amount:25000000000000},
+  {name:"🏆 Fruit Champion", desc:"+25000000000000 click power", cost:2500000000000000000000000, baseCost:2500000000000000000000000, scale:2.4, type:"click", amount:25000000000000},
+  {name:"🌠 Infinite Orchard", desc:"+250000000000000 fruit per second", cost:10000000000000000000000000, baseCost:10000000000000000000000000, scale:2.55, type:"auto", amount:250000000000000}
 ];
+
+upgrades.forEach(u => { if(!u.baseCost) u.baseCost=u.cost; });
+upgrades.sort((a,b)=>a.cost-b.cost);
 
 const petList = [
   {name:"🐱 Strawberry Cat", cost:5000, bonus:0.1},
@@ -229,12 +267,6 @@ function clickFruit(){
   update();
 }
 
-document.getElementById("fruit").onclick = clickFruit;
-document.getElementById("fruit").oncontextmenu = e=>{
-  e.preventDefault();
-  clickFruit();
-};
-
 function buyUpgrade(i){
   let u=upgrades[i];
   if(coins>=u.cost){
@@ -242,6 +274,7 @@ function buyUpgrade(i){
     if(u.type==="click") power+=u.amount;
     if(u.type==="auto") auto+=u.amount;
     u.cost=Math.ceil(u.cost*u.scale);
+    upgrades.sort((a,b)=>a.cost-b.cost);
     update();
   }
 }
@@ -261,26 +294,8 @@ function rebirth(){
     coins=0;
     power=1;
     auto=0;
-    upgrades.forEach(u=>{
-      u.cost=u.name==="🍎 Apple Strength"?10:
-      u.name==="🍌 Banana Worker"?50:
-      u.name==="🍍 Pineapple Power"?200:
-      u.name==="🥝 Kiwi Blast"?1000:
-      u.name==="🍉 Watermelon Farm"?5000:
-      u.name==="🍒 Cherry Frenzy"?10000:
-      u.name==="🍓 Strawberry Juice"?150:
-      u.name==="🍌 Banana Blender"?750:
-      u.name==="🍊 Orange Squeeze"?2000:
-      u.name==="🥭 Mango Tree"?8000:
-      u.name==="🫐 Berry Blast"?15000:
-      u.name==="🍇 Grape Vineyard"?50000:
-      u.name==="🥥 Coconut Cannon"?150000:
-      u.name==="🍑 Peach Paradise"?500000:
-      u.name==="🍹 Mega Smoothie"?2000000:
-      u.name==="🌴 Tropical Island"?10000000:
-      u.name==="🌈 Rainbow Orchard"?50000000:
-      250000000;
-    });
+    upgrades.forEach(u=>{ u.cost=u.baseCost; });
+    upgrades.sort((a,b)=>a.cost-b.cost);
     rebirths++;
     multiplier*=2;
     gems+=10*rebirths;
@@ -349,6 +364,24 @@ function resetGame(){
   }
 }
 
+function renderShop(){
+  const search = document.getElementById("upgradeSearch").value.toLowerCase();
+  const list = upgrades.map((u,i)=>({u,i}))
+    .filter(x=>x.u.name.toLowerCase().includes(search) ||
+               x.u.desc.toLowerCase().includes(search));
+
+  document.getElementById("upgradeCount").textContent =
+    "(" + upgrades.length + " upgrades)";
+
+  document.getElementById("shop").innerHTML=list.map(({u,i})=>`
+    <div class="shop-item">
+      <b>${u.name}</b><br>${u.desc}<br>
+      <span class="small">Cost: ${u.cost.toLocaleString()} 🍎</span>
+      <button onclick="buyUpgrade(${i})"
+        ${coins<u.cost?"disabled":""}>BUY</button>
+    </div>`).join("");
+}
+
 function update(){
   maxCoins=Math.max(maxCoins,coins);
 
@@ -362,19 +395,15 @@ function update(){
   document.getElementById("bossHealth").style.width=(bossActive?Math.max(0,bossHP/bossMax*100):0)+"%";
   document.getElementById("leaderboard").textContent=maxCoins.toLocaleString();
 
-  document.getElementById("shop").innerHTML=upgrades.map((u,i)=>`
-    <div class="shop-item">
-      <b>${u.name}</b><br>${u.desc}<br>
-      <span class="small">Cost: ${u.cost.toLocaleString()} 🍎</span>
-      <button onclick="buyUpgrade(${i})" ${coins<u.cost?"disabled":""}>BUY</button>
-    </div>`).join("");
+  renderShop();
 
   document.getElementById("petShop").innerHTML=petList.map((p,i)=>`
     <div class="shop-item">
       <b>${p.name}</b><br>
       <span class="small">Bonus: +${p.bonus*100}% multiplier | Cost: ${p.cost.toLocaleString()} 🍎</span>
-      <button onclick="buyPet(${i})" ${coins<p.cost||pets.some(x=>x.name===p.name)?"disabled":""}>
-      ${pets.some(x=>x.name===p.name)?"OWNED":"BUY"}
+      <button onclick="buyPet(${i})"
+        ${coins<p.cost||pets.some(x=>x.name===p.name)?"disabled":""}>
+        ${pets.some(x=>x.name===p.name)?"OWNED":"BUY"}
       </button>
     </div>`).join("");
 
@@ -382,8 +411,9 @@ function update(){
     <div class="shop-item">
       <b>${s.name}</b><br>${s.desc}<br>
       <span class="small">Cost: ${s.cost} 💎</span>
-      <button onclick="buySecret(${i})" ${gems<s.cost||secretUpgrades.includes(i)?"disabled":""}>
-      ${secretUpgrades.includes(i)?"OWNED":"BUY"}
+      <button onclick="buySecret(${i})"
+        ${gems<s.cost||secretUpgrades.includes(i)?"disabled":""}>
+        ${secretUpgrades.includes(i)?"OWNED":"BUY"}
       </button>
     </div>`).join("");
 
@@ -399,7 +429,7 @@ function update(){
   }));
 }
 
-// Autosave and auto fruit
+// Automatic fruit every second
 setInterval(()=>{
   coins+=auto*effectiveMultiplier();
   update();
@@ -414,14 +444,19 @@ setInterval(()=>{
   }
 },15000);
 
-// Double click bonus
+// LEFT-CLICK: collect fruit
+document.getElementById("fruit").addEventListener("click",()=>{
+  clickFruit();
+});
+
+// DOUBLE-CLICK BONUS
 document.getElementById("fruit").addEventListener("dblclick",()=>{
   coins+=power*10*effectiveMultiplier();
   message("⚡ DOUBLE CLICK BONUS!");
   update();
 });
 
-// Right-click fruit
+// RIGHT-CLICK: collect fruit and stop browser menu
 document.getElementById("fruit").addEventListener("contextmenu",e=>{
   e.preventDefault();
   clickFruit();
@@ -430,6 +465,7 @@ document.getElementById("fruit").addEventListener("contextmenu",e=>{
 function loadGame(){
   let s=localStorage.getItem("fruitClickerUltimate");
   if(!s)return;
+
   try{
     let d=JSON.parse(s);
     coins=d.coins||0;
@@ -446,8 +482,15 @@ function loadGame(){
     pets=d.pets||[];
     secretUpgrades=d.secretUpgrades||[];
     maxCoins=d.maxCoins||0;
-    if(d.upgradeCosts) upgrades.forEach((u,i)=>u.cost=d.upgradeCosts[i]||u.cost);
-    document.body.className=d.theme||"";
+
+    if(d.upgradeCosts){
+      upgrades.forEach((u,i)=>{
+        if(d.upgradeCosts[i]!=null) u.cost=d.upgradeCosts[i];
+      });
+    }
+
+    upgrades.sort((a,b)=>a.cost-b.cost);
+    document.body.className=d.theme||localStorage.getItem("fruitTheme")||"";
   }catch(e){}
 }
 
@@ -456,4 +499,3 @@ update();
 </script>
 </body>
 </html>
-
